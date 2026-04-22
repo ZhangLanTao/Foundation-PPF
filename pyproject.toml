@@ -1,0 +1,35 @@
+[project]
+name = "foundationppf"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "bop-toolkit-lib==0.1.0",
+    "colorama==0.4.6",
+    "faiss-cpu==1.13.2",
+    "imageio==2.37.3",
+    "open3d==0.19.0",
+    "opencv-python==4.11.0.86",
+    "pymeshlab==2025.7.post1",
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "tqdm==4.67.3",
+    "transform3d==0.0.4",
+    "xformers==0.0.35",
+]
+
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+torchvision = [
+  { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+bop-toolkit-lib = { git = "https://github.com/thodan/bop_toolkit.git" }

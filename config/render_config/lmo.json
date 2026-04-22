@@ -1,0 +1,17 @@
+{
+    "gen_templates_opts": {
+        "output_dir":"./temp/template_224",
+        "version": "",
+        "object_dataset": "lmo",
+        "object_lids": [1,5,6,8,9,10,11,12],
+        "num_viewspheres": 1,
+        "min_num_viewpoints": 64,
+        "azimuth_range": [0, 360],
+        "elev_range": [0, 90],
+        "num_inplane_rotations": 5,
+        "inplane_rotation_range_degree": 90,
+        "images_per_view": 1,
+        "ssaa_factor": 2.0,
+        "crop_size": [224, 224]
+    }
+}
