@@ -1,0 +1,10 @@
+{
+  "gt_count": 600,
+  "mean_obj_recall": 0.41,
+  "mean_scene_recall": 0.41,
+  "obj_recalls": {"1": 0.315, "2": 0.62, "3": 0.295},
+  "recall": 0.41,
+  "scene_recalls": {"1": 0.315, "2": 0.62, "3": 0.295},
+  "targets_count": 600,
+  "tp_count": 246
+}
