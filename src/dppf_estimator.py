@@ -698,8 +698,11 @@ class DPPFEstimator:
             for scene_point_pair, matched_model_point_pair in zip(query_point_pairs, matched_point_pairs):
                 process_bar2.update(1)
                 model_T_pplocal = geometry_util.get_global_T_pplocal(matched_model_point_pair)
-                pplocal_T_model = model_T_pplocal.inv
                 camera_T_scenepplocal = geometry_util.get_global_T_pplocal(scene_point_pair)
+                if model_T_pplocal is None or camera_T_scenepplocal is None:
+                    # degenerate point pair (near-parallel n_x and n_1), discard it
+                    continue
+                pplocal_T_model = model_T_pplocal.inv
                 camera_T_model = camera_T_scenepplocal @ pplocal_T_model
                 vote = camera_T_model @ np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]])
                 pose_voter.add(vote)

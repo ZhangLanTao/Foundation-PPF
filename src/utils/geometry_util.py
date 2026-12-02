@@ -11,8 +11,10 @@ from scipy.spatial.transform import Rotation
 
 AnyTensor = TypeVar("AnyTensor", np.ndarray, "torch.Tensor")
 
+PP_LOCAL_MIN_ANGLE = math.pi / 60  # theta_min; pairs with theta <= theta_min are degenerate
 
-def get_global_T_pplocal(point_pair: np.ndarray) -> T3d:
+
+def get_global_T_pplocal(point_pair: np.ndarray) -> T3d | None:
     """giving point pair in model frame point_pair =  [p1, p2, n1, n2],
     build a local frame with origin at p1, X=p1p2, Y=X x n1, Z=X x Y,
     return the transformation from local to model frame.
@@ -20,14 +22,27 @@ def get_global_T_pplocal(point_pair: np.ndarray) -> T3d:
         point_pairs (np.ndarray): 12, each row is [p1, p2, n1, n2]
     Returns:
         model_T_pplocal :T3d : transformation from local to model frame
+        None if the point pair is degenerate (n_x and n_1 nearly parallel,
+        i.e. theta = arccos(|n_x^T n_1|) <= theta_min)
     """
     p1 = point_pair[:3]
     p2 = point_pair[3:6]
     n1 = point_pair[6:9]
 
     x_vec = p2 - p1
-    x_vec = x_vec / np.linalg.norm(x_vec)
-    y_vec = np.cross(x_vec, n1)
+    x_norm = np.linalg.norm(x_vec)
+    n1_norm = np.linalg.norm(n1)
+    if x_norm < 1e-8 or n1_norm < 1e-8:
+        return None
+    x_vec = x_vec / x_norm
+    n1_unit = n1 / n1_norm
+
+    # near-parallel pairs yield an ill-conditioned local frame -> discard
+    theta = np.arccos(np.clip(abs(np.dot(x_vec, n1_unit)), -1.0, 1.0))
+    if theta <= PP_LOCAL_MIN_ANGLE:
+        return None
+
+    y_vec = np.cross(x_vec, n1_unit)
     y_vec = y_vec / np.linalg.norm(y_vec)
     z_vec = np.cross(x_vec, y_vec)
     model_T_local = np.zeros((4, 4))
